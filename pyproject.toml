@@ -6,9 +6,10 @@ license = { file = "LICENSE" }
 authors = [{ name = "Haakon Hove", email = "hbhove@gmail.com" }]
 requires-python = ">=3.12"
 dependencies = [
-    "claude-agent-sdk>=0.1.0",
-    "github-copilot-sdk>=0.2.0",
-    "pydantic-settings>=2.13.1",
+    "claude-agent-sdk>=0.2.121",
+    # 1.x downloads a runtime on startup. This dispatcher is written for the 0.x client.
+    "github-copilot-sdk>=0.3.0,<1",
+    "pydantic-settings>=2.14.2",
     "pyttsx3>=2.90",
 ]
 
@@ -36,6 +37,10 @@ target-version = ["py312"]
 line-length = 1000
 target-version = "py312"
 
+[tool.ruff.lint]
+# S102 exec, S307 eval, S602 subprocess shell=True, S506 unsafe yaml.load, S608 SQL built from strings.
+select = ["S102", "S307", "S602", "S506", "S608"]
+
 [tool.ruff.lint.per-file-ignores]
 # orchestrator.py is a re-export shim — it deliberately imports sibling-module
 # names purely to surface them under `autosprint.orchestrator` for tests.
@@ -49,9 +54,25 @@ markers = [
     "live: marks tests that hit real LLM APIs (deselect by default; run explicitly with '-m live' or '-m \"live or not live\"')",
 ]
 
+[tool.uv]
+# Floors for transitive packages with published fixes. Direct requirements above
+# do not name these, so a lock refresh cannot settle on a vulnerable version.
+constraint-dependencies = [
+    "anyio>=4.14.2",
+    "certifi>=2026.10.18",
+    "cryptography>=50.0.0",
+    "idna>=3.15",
+    "mcp>=2.2.0",
+    "pyjwt>=2.15.0",
+    "python-multipart>=0.0.31",
+    "starlette>=1.3.1",
+]
+
 [dependency-groups]
 dev = [
-    "black>=26.3.1",
+    "black>=26.10.1",
+    "pip-audit>=2.10.0",
     "pytest>=8.0",
     "pytest-asyncio>=0.24",
+    "ruff>=0.17.7",
 ]
