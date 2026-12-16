@@ -385,7 +385,12 @@ async def _run_copilot(agent: dict, prompt: str, preset: str, result_capture: di
                 config.LLM_SESSION_TIMEOUT_SECONDS,
                 config.TARGET_REPO_PATH / "autosprint/stop-now",
             )
-            return response.data.content
+            # github-copilot-sdk 0.3 types this as SessionEvent | None.
+            data = getattr(response, "data", None)
+            content = getattr(data, "content", None)
+            if not isinstance(content, str):
+                raise RuntimeError("Copilot session ended without an assistant message")
+            return content
         finally:
             await client.stop()
     except Exception as e:
